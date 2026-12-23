@@ -141,6 +141,8 @@ details p{color:var(--soft);padding-inline-start:1.3rem}
 
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem}
 .calc>*{min-width:0}
+.warn{margin-top:2rem;border:2px solid var(--gold)}
+.warn p{max-width:46em}.warn .quran{max-width:none}.warn a{color:var(--gold-ink)}
 .fields{display:grid;gap:1rem;align-content:start}
 .sum{list-style:none;margin:0 0 .6rem;padding:0}
 .sum li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;padding:.5rem 0;border-top:1px solid var(--line)}
