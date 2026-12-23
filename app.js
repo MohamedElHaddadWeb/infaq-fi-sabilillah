@@ -39,20 +39,41 @@ function confetti() {
   }
 }
 
-/* ---------- Narration ---------- */
-const player = new Audio(); let current = null;
-function stopVoice() {
-  player.pause();
-  if (current) { current.classList.remove('play'); current.style.removeProperty('--p'); current = null; }
+/* ---------- Lecteur audio des récits ---------- */
+const player = new Audio(), speeds = [1, 1.25, .75];
+player.preload = 'metadata';
+const clock = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const playerHtml = `<div class="player" dir="ltr" role="group" aria-label="مشغل القصة">
+  <button data-p="start" aria-label="من البداية">⏮&#xFE0E;</button>
+  <button data-p="back" aria-label="رجوع 5 ثوان">−5</button>
+  <button data-p="play" class="main" aria-label="تشغيل"></button>
+  <button data-p="fwd" aria-label="تقدم 5 ثوان">+5</button>
+  <button data-p="speed" aria-label="سرعة الصوت"></button>
+  <input type="range" min="0" max="100" step="0.1" value="0" aria-label="موضع القصة">
+  <span class="time"></span></div>`;
+function drawPlayer() {
+  const d = player.duration || 0, r = $('.player input'), b = $('.player .main');
+  r.max = d || 100; r.value = player.currentTime;
+  r.style.setProperty('--p', (d ? player.currentTime / d * 100 : 0) + '%');
+  $('.player .time').textContent = clock(player.currentTime) + ' / ' + clock(d);
+  b.classList.toggle('on', !player.paused); b.setAttribute('aria-label', player.paused ? 'تشغيل' : 'إيقاف مؤقت');
+  $('.player [data-p=speed]').textContent = '×' + player.playbackRate;
+}
+function seek(s) { player.currentTime = Math.min(player.duration || 0, Math.max(0, s)); drawPlayer(); }
+function loadStory(name) {
+  const v = player.playbackRate; player.pause();
+  player.src = `audio/${name}.mp3`; player.defaultPlaybackRate = player.playbackRate = v; drawPlayer();
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('.listen'); if (!b) return;
-  const same = b === current; stopVoice(); if (same) return;
-  current = b; b.classList.add('play'); player.src = `audio/${b.dataset.a}.mp3`;
-  player.play().catch(err => { if (err.name !== 'AbortError') stopVoice(); });
+  const b = e.target.closest('.player button'); if (!b) return;
+  ({
+    start: () => seek(0), back: () => seek(player.currentTime - 5), fwd: () => seek(player.currentTime + 5),
+    play: () => player.paused ? player.play().catch(() => {}) : player.pause(),
+    speed: () => { player.playbackRate = speeds[(speeds.indexOf(player.playbackRate) + 1) % speeds.length]; }
+  })[b.dataset.p]();
 });
-player.ontimeupdate = () => current && player.duration && current.style.setProperty('--p', player.currentTime / player.duration * 100 + '%');
-player.onended = stopVoice;
+document.addEventListener('input', e => { if (e.target.closest('.player')) seek(+e.target.value); });
+['timeupdate', 'loadedmetadata', 'play', 'pause', 'ended', 'ratechange', 'seeked'].forEach(n => player.addEventListener(n, drawPlayer));
 
 /* ---------- Accueil ---------- */
 const root = document.documentElement;
@@ -178,8 +199,9 @@ const stories = [
   ['أبو طلحة وبستانه', 'abutalha', 'كان لأبي طلحة بستان اسمه بيرحاء، وهو أحب أمواله إليه. فلما نزلت آية ﴿لن تنالوا البر حتى تنفقوا مما تحبون﴾ جعله صدقة لله، فأشار عليه النبي ﷺ أن يجعله في أقاربه، فقسمه بينهم.', '«بخ، ذلك مال رابح، ذلك مال رابح»', 'رواه البخاري (1461)', 'أفضل العطاء ما كان مما نحب، والأقربون أولى.']
 ];
 choices($('#sTabs'), stories.map(s => s[0]), i => {
-  stopVoice(); const [t, a, x, q, r, l] = stories[i];
-  $('#story').innerHTML = `<h3>${t}</h3><p class="lead">${x}</p><blockquote><p class="hadith">${q}</p><footer>${r}</footer></blockquote><p><b>ماذا نتعلم؟</b> ${l}</p><button class="listen" data-a="${a}">استمع إلى القصة</button>`;
+  const [t, a, x, q, r, l] = stories[i];
+  $('#story').innerHTML = `<h3>${t}</h3><p><b>استمع إلى القصة</b></p>${playerHtml}<p class="lead">${x}</p><blockquote><p class="hadith">${q}</p><footer>${r}</footer></blockquote><p><b>ماذا نتعلم؟</b> ${l}</p>`;
+  loadStory(a);
 });
 
 /* ---------- Zakat ---------- */
@@ -207,12 +229,9 @@ function fitr() {
 /* ---------- Quiz (la première réponse est la bonne, puis mélange) ---------- */
 const quiz = [
   ['ما معنى الإنفاق في سبيل الله؟', ['بذل المال أو ما يُنتفع به ابتغاء مرضاة الله', 'جمع المال وادخاره', 'شراء ما نحتاج إليه فقط'], 'ويشمل الوقت والجهد والعلم أيضًا.'],
-  ['ما هو الإيثار؟', ['تفضيل مصلحة الغير على النفس', 'انتظار الشكر من الناس', 'إعطاء ما لا نحتاج إليه'], 'والإنفاق من أسباب تحقيقه.'],
   ['أيّ هذه الصور إنفاق واجب؟', ['زكاة الفطر', 'الهدية', 'القرض الحسن'], 'الهدية والقرض الحسن من الإنفاق المستحب.'],
   ['لماذا سُميت الصدقة الجارية بهذا الاسم؟', ['لأن نفعها وأجرها مستمران', 'لأنها تُعطى بسرعة', 'لأنها خاصة بالماء'], 'مثل بناء مدرسة أو حفر بئر.'],
-  ['كم حبة في السنابل السبع في مثل سورة البقرة؟', ['700', '100', '70'], 'سبع سنابل، في كل سنبلة مائة حبة.'],
   ['«تقليص الفوارق» من أي المقاصد؟', ['المقاصد الاجتماعية', 'المقاصد الروحية', 'المقاصد التربوية'], 'إلى جانب التكافل وإشاعة الرحمة.'],
-  ['ماذا أبقى أبو بكر لأهله؟', ['الله ورسوله', 'نصف ماله', 'بستانه'], 'جاء بكل ما عنده، وجاء عمر بنصف ماله.'],
   ['ما مقدار زكاة المال المدخر؟', ['2.5%', '10%', '25%'], 'أي ربع العشر، بعد بلوغ النصاب ومرور سنة هجرية.'],
   ['كيف نحسب نصاب زكاة المال؟', ['ثمن غرام الذهب × 85', 'ثمن غرام الذهب × 10', 'عدد أفراد الأسرة × 85'], 'أما زكاة الفطر فتُحسب بعدد أفراد الأسرة.']
 ];
@@ -233,30 +252,27 @@ function ask() {
   next.onclick = () => ++qi < quiz.length ? ask() : result();
 }
 function result() {
-  const best = Math.max(qs, store.get('best', 0)); store.set('best', best);
-  $('#qz').innerHTML = `<div class="count">${qs} / ${quiz.length}</div><p class="lead">${qs === quiz.length ? 'ممتاز! أجبت عن كل الأسئلة.' : qs >= 5 ? 'عمل جيد! راجع ما فاتك ثم أعد المحاولة.' : 'أعد قراءة الأقسام ثم حاول من جديد.'}</p><p>أفضل نتيجة لك: ${best}</p><button class="btn">أعد الاختبار</button>`;
+  const best = Math.max(qs, store.get('best6', 0)); store.set('best6', best);
+  $('#qz').innerHTML = `<div class="count">${qs} / ${quiz.length}</div><p class="lead">${qs === quiz.length ? 'ممتاز! أجبت عن كل الأسئلة.' : qs >= 4 ? 'عمل جيد! راجع ما فاتك ثم أعد المحاولة.' : 'أعد قراءة الأقسام ثم حاول من جديد.'}</p><p>أفضل نتيجة لك: ${best}</p><button class="btn">أعد الاختبار</button>`;
   $('#qz .count').dir = 'ltr'; $('#qz .count').style.textAlign = 'right';
-  $('#qz .btn').onclick = startQuiz; if (qs >= 6) { sfx.win(); confetti(); }
+  $('#qz .btn').onclick = startQuiz; if (qs >= 5) { sfx.win(); confetti(); }
 }
 startQuiz();
 
-/* ---------- Défi 30 jours ---------- */
-const deeds = ['ابتسم لخمسة أشخاص', 'ساعد والديك دون أن يطلبا', 'أزل أذى من الطريق', 'اشرح درسًا لزميل', 'اتصل بقريب لم تكلمه منذ مدة', 'تصدق بجزء من مصروفك', 'اسقِ شخصًا ماءً', 'ادعُ لشخص بظهر الغيب', 'تبرع بملابس لا تلبسها', 'اشكر عاملًا في حيك', 'شارك وجبتك مع غيرك', 'أعر كتابًا مفيدًا', 'زر مريضًا أو اسأل عنه', 'اترك جدالًا لا ينفع', 'اسقِ نبتة أو اغرسها', 'ضع طعامًا للطيور', 'رتّب مكانًا مشتركًا', 'سامح من أخطأ في حقك', 'احمل الأغراض عن شخص مسن', 'انشر معلومة نافعة وصحيحة', 'أهدِ شخصًا شيئًا تحبه', 'علّم أخاك الصغير شيئًا', 'لا تبذّر الطعام اليوم', 'تعرف على جمعية قريبة', 'رحّب بتلميذ جديد', 'تصدق سرًّا', 'قل كلمة تشجيع صادقة', 'ساعد جارًا', 'ادخر مبلغًا لعمل خيري', 'ادعُ صديقًا إلى هذا التحدي'];
-let done = new Set(store.get('days', []));
-$('#days').innerHTML = deeds.map((d, i) => `<button aria-pressed="false"><b>${i + 1}</b><span>${d}</span></button>`).join('');
-const dayBtns = [...$('#days').children];
-function days() {
-  dayBtns.forEach((b, i) => b.setAttribute('aria-pressed', done.has(i)));
-  $('#cBar').style.width = done.size / 30 * 100 + '%';
-  $('#cTxt').textContent = done.size === 30 ? 'أتممت التحدي! تقبل الله منك.' : `الأيام المنجزة: ${done.size} من 30`;
-  store.set('days', [...done]);
+/* ---------- Un geste aujourd'hui : 6 enveloppes à ouvrir ---------- */
+const deeds = ['ابتسم لخمسة أشخاص', 'ساعد والديك دون أن يطلبا', 'أزل أذى من الطريق', 'اشرح درسًا لزميل', 'اتصل بقريب لم تكلمه منذ مدة', 'تصدق بجزء من مصروفك', 'اسقِ شخصًا ماءً', 'ادعُ لشخص بظهر الغيب', 'اشكر عاملًا في حيك', 'شارك وجبتك مع غيرك', 'أعر كتابًا مفيدًا', 'اسأل عن مريض', 'سامح من أخطأ في حقك', 'احمل الأغراض عن شخص مسن', 'علّم غيرك شيئًا تعرفه', 'ضع طعامًا للطيور', 'رتّب مكانًا مشتركًا', 'قل كلمة تشجيع صادقة'];
+let pile = [];
+function envelopes() {
+  if (pile.length < 6) pile = shuffle(deeds);
+  $('#envs').innerHTML = pile.splice(0, 6).map((d, i) => `<button class="env" data-d="${d}" aria-label="الظرف ${i + 1}"><b>${i + 1}</b></button>`).join('');
+  $('#envMsg').textContent = '';
 }
-dayBtns.forEach((b, i) => b.onclick = () => {
-  if (done.delete(i)) return days();
-  done.add(i); days(); if (done.size === 30) { sfx.win(); confetti(); } else sfx.coin();
-});
-$('#cReset').onclick = () => { if (!done.size || confirm('هل تريد مسح تقدمك في التحدي؟')) { done.clear(); days(); } };
-days();
+$('#envs').onclick = e => {
+  const b = e.target.closest('.env'); if (!b || b.classList.contains('open')) return;
+  b.classList.add('open'); b.textContent = b.dataset.d; b.removeAttribute('aria-label'); sfx.coin();
+  $('#envMsg').textContent = `عملك اليوم: ${b.dataset.d}. نفّذه قبل أن ينتهي اليوم!`;
+};
+$('#envMix').onclick = () => { envelopes(); sfx.ok(); }; envelopes();
 
 /* ---------- Questions de l'introduction : signale la réponse à l'arrivée ---------- */
 $$('.go').forEach(a => a.addEventListener('click', () => {

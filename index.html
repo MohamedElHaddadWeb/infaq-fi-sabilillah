@@ -12,7 +12,7 @@
 <body>
 <header class="bar">
   <nav aria-label="أقسام الموقع">
-    <a href="#intro">مقدمة</a><a href="#definition">التعريف</a><a href="#forms">الصور</a><a href="#seed">السنبلة</a><a href="#purposes">المقاصد</a><a href="#why">وسيلة أم غاية؟</a><a href="#stories">قصص</a><a href="#zakat">الزكاة</a><a href="#quiz">اختبار</a><a href="#challenge">التحدي</a>
+    <a href="#intro">مقدمة</a><a href="#definition">التعريف</a><a href="#forms">الصور</a><a href="#seed">السنبلة</a><a href="#purposes">المقاصد</a><a href="#why">وسيلة أم غاية؟</a><a href="#stories">قصص</a><a href="#zakat">الزكاة</a><a href="#quiz">اختبار</a><a href="#today">عمل اليوم</a>
   </nav>
   <button id="sound" title="أصوات الأزرار والألعاب">🔊 الأصوات مفعّلة</button>
   <button id="full">ملء الشاشة</button>
@@ -154,16 +154,26 @@
   <p class="lead">هناك زكاتان مختلفتان: زكاة المال التي نقيس نصابها بالذهب، وزكاة الفطر التي نخرجها في عيد الفطر.</p>
   <div class="calc">
     <div class="panel fields">
-      <div><h3>زكاة المال</h3><p>النصاب = ثمن غرام الذهب × 85. إذا بلغ مالك النصاب ومرت عليه سنة هجرية، فأخرج منه 2.5%، أي ربع العُشر.</p></div>
-      <label>ثمن غرام الذهب اليوم<input type="number" id="zG" min="0" step="any" inputmode="decimal" placeholder="ابحث عن الثمن الحالي"></label>
-      <label>المال المدخر (بالعملة نفسها)<input type="number" id="zM" min="0" step="any" inputmode="decimal" placeholder="مثال: 100000"></label>
+      <div><h3>زكاة المال</h3>
+        <ol class="steps">
+          <li>اضرب ثمن غرام الذهب في 85. الناتج هو <b>النصاب</b>، أي الحد الأدنى.</li>
+          <li>إذا كان مالك أقل من النصاب، فلا زكاة عليك.</li>
+          <li>إذا بلغ النصاب ومرت عليه سنة هجرية، فأعطِ منه <b>2.5%</b>، أي 25 من كل 1000.</li>
+        </ol></div>
+      <label>ثمن غرام الذهب اليوم<input type="number" id="zG" min="0" step="any" inputmode="decimal"></label>
+      <label>المال المدخر (بالعملة نفسها)<input type="number" id="zM" min="0" step="any" inputmode="decimal"></label>
       <label class="check"><input type="checkbox" id="zH">مرت عليه سنة هجرية</label>
       <div id="zOut" aria-live="polite"></div>
     </div>
     <div class="panel fields">
-      <div><h3>زكاة الفطر في العيد</h3><p>لا علاقة لها بثمن الذهب. هي صاع من الطعام عن كل فرد في الأسرة، صغيرًا وكبيرًا، أي نحو 2.5 كيلوغرام، وتُخرج قبل صلاة العيد.</p></div>
-      <label>عدد أفراد الأسرة<input type="number" id="fN" min="1" step="1" inputmode="numeric" placeholder="مثال: 5"></label>
-      <label>القيمة عن كل فرد<input type="number" id="fP" min="0" step="any" inputmode="decimal" placeholder="المبلغ المعلن في بلدك هذه السنة"></label>
+      <div><h3>زكاة الفطر في العيد</h3>
+        <ol class="steps">
+          <li>عُدّ أفراد الأسرة، صغارًا وكبارًا.</li>
+          <li>اضرب العدد في المبلغ المعلن في بلدك لكل فرد، أو أعطِ نحو 2.5 كيلوغرام من الطعام عن كل فرد.</li>
+          <li>أخرجها قبل صلاة العيد. ولا علاقة لها بثمن الذهب.</li>
+        </ol></div>
+      <label>عدد أفراد الأسرة<input type="number" id="fN" min="1" step="1" inputmode="numeric"></label>
+      <label>المبلغ عن كل فرد<input type="number" id="fP" min="0" step="any" inputmode="decimal"></label>
       <div id="fOut" aria-live="polite"></div>
       <p class="small">فرض رسول الله صلى الله عليه وسلم زكاة الفطر صاعًا من تمر أو صاعًا من شعير. رواه البخاري (1503)</p>
     </div>
@@ -176,13 +186,12 @@
   <div id="qz"></div>
 </div></section>
 
-<section id="challenge"><div class="in">
-  <h2>تحدي الثلاثين يومًا</h2>
-  <p class="lead">عمل صغير كل يوم، وأغلبها لا يحتاج إلى مال. اضغط على اليوم عندما تنجزه.</p>
-  <p id="cTxt" aria-live="polite"></p><div class="meter"><i id="cBar"></i></div>
-  <div class="days" id="days"></div>
-  <button class="btn ghost" id="cReset">ابدأ من جديد</button>
-  <p class="small" style="margin-top:1rem">يُحفظ تقدمك في هذا الجهاز فقط.</p>
+<section id="today"><div class="in">
+  <h2>عمل واحد اليوم</h2>
+  <p class="lead">اختر ظرفًا. في داخله عمل صغير لا يحتاج إلا إلى دقائق، ويمكنك فعله اليوم.</p>
+  <div class="envs" id="envs"></div>
+  <p class="msg" id="envMsg" aria-live="polite"></p>
+  <button class="btn" id="envMix">أظرف جديدة</button>
 </div></section>
 
 <section id="end" class="dark lattice end"><div class="in">

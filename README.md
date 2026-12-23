@@ -15,7 +15,7 @@ Site éducatif interactif en arabe, sans installation : ouvrez `index.html` dans
 | Fichier | Contenu |
 | --- | --- |
 | `index.html` | Textes des sections |
-| `app.js` | Jeu, quiz, récits, défi |
+| `app.js` | Jeu, quiz, récits, enveloppes |
 | `style.css` | Couleurs et mise en page |
 | `audio/` | Narrations des récits : remplacez un MP3 en gardant son nom pour utiliser votre voix |
 
@@ -23,4 +23,4 @@ Site éducatif interactif en arabe, sans installation : ouvrez `index.html` dans
 
 - Coran : texte du paquet `quran-json`. Hadiths : numéros indiqués sur le site.
 - Voix de synthèse : Piper, modèle `ar_JO-kareem-medium`. Aucun verset n'est lu par la voix de synthèse.
-- Polices Cairo, Aref Ruqaa et Amiri Quran : licences dans `fonts/`.
+- Polices Cairo, El Messiri et Amiri Quran : licences dans `fonts/`.
