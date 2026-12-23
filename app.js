@@ -185,15 +185,24 @@ choices($('#sTabs'), stories.map(s => s[0]), i => {
 /* ---------- Zakat ---------- */
 const fmt = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/[\u202f\u00a0]/g, ' ');
 const num = n => `<bdi dir="ltr">${fmt(n)}</bdi>`;
+const row = (a, b, c = '') => `<li class="${c}"><span>${a}</span><b>${b}</b></li>`;
 function zakat() {
   const m = +$('#zM').value, g = +$('#zG').value, o = $('#zOut');
-  if (!(m > 0 && g > 0)) return o.textContent = 'أدخل المبلغ وثمن الغرام لترى النتيجة.';
-  const nis = 85 * g;
-  o.innerHTML = m < nis ? `النصاب ${num(nis)}. لم يبلغ المال النصاب، فلا زكاة عليه، وباب الصدقة مفتوح.`
-    : !$('#zH').checked ? `بلغ المال النصاب (${num(nis)}). تجب الزكاة عندما تمر عليه سنة هجرية.`
-    : `النصاب ${num(nis)}. مقدار الزكاة: <b class="ok">${num(m * .025)}</b>`;
+  if (!(g > 0)) return o.innerHTML = '<p>أدخل ثمن الغرام لحساب النصاب.</p>';
+  const nis = 85 * g, first = row(`النصاب: <bdi dir="ltr">${fmt(g)} × 85</bdi>`, num(nis));
+  if (!(m > 0)) return o.innerHTML = `<ul class="sum">${first}</ul><p>أدخل الآن المال المدخر.</p>`;
+  if (m < nis) return o.innerHTML = `<ul class="sum">${first}</ul><p>لم يبلغ المال النصاب، فلا زكاة عليه، وباب الصدقة مفتوح.</p>`;
+  if (!$('#zH').checked) return o.innerHTML = `<ul class="sum">${first}</ul><p>بلغ المال النصاب. تجب الزكاة عندما تمر عليه سنة هجرية.</p>`;
+  o.innerHTML = `<ul class="sum">${first}${row(`الزكاة: <bdi dir="ltr">${fmt(m)} × 2.5%</bdi>`, num(m * .025), 'total')}</ul>`;
 }
 ['zM', 'zG', 'zH'].forEach(i => $('#' + i).oninput = zakat); zakat();
+
+function fitr() {
+  const n = Math.floor(+$('#fN').value), p = +$('#fP').value;
+  if (!(n > 0)) return $('#fOut').innerHTML = '<p>أدخل عدد أفراد الأسرة.</p>';
+  $('#fOut').innerHTML = `<ul class="sum">${row(`الطعام: <bdi dir="ltr">${n} × 2.5</bdi>`, num(n * 2.5) + ' كغ')}${p > 0 ? row(`المبلغ: <bdi dir="ltr">${n} × ${fmt(p)}</bdi>`, num(n * p), 'total') : ''}</ul>`;
+}
+['fN', 'fP'].forEach(i => $('#' + i).oninput = fitr); fitr();
 
 /* ---------- Quiz (la première réponse est la bonne, puis mélange) ---------- */
 const quiz = [
@@ -204,7 +213,8 @@ const quiz = [
   ['كم حبة في السنابل السبع في مثل سورة البقرة؟', ['700', '100', '70'], 'سبع سنابل، في كل سنبلة مائة حبة.'],
   ['«تقليص الفوارق» من أي المقاصد؟', ['المقاصد الاجتماعية', 'المقاصد الروحية', 'المقاصد التربوية'], 'إلى جانب التكافل وإشاعة الرحمة.'],
   ['ماذا أبقى أبو بكر لأهله؟', ['الله ورسوله', 'نصف ماله', 'بستانه'], 'جاء بكل ما عنده، وجاء عمر بنصف ماله.'],
-  ['ما مقدار زكاة المال المدخر؟', ['2.5%', '10%', '25%'], 'أي ربع العشر، بعد بلوغ النصاب ومرور سنة هجرية.']
+  ['ما مقدار زكاة المال المدخر؟', ['2.5%', '10%', '25%'], 'أي ربع العشر، بعد بلوغ النصاب ومرور سنة هجرية.'],
+  ['كيف نحسب نصاب زكاة المال؟', ['ثمن غرام الذهب × 85', 'ثمن غرام الذهب × 10', 'عدد أفراد الأسرة × 85'], 'أما زكاة الفطر فتُحسب بعدد أفراد الأسرة.']
 ];
 let qi, qs;
 function startQuiz() { qi = qs = 0; ask(); }

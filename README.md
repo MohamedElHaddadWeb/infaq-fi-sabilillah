@@ -17,7 +17,7 @@ Site éducatif interactif en arabe, sans installation : ouvrez `index.html` dans
 | `index.html` | Textes des sections |
 | `app.js` | Jeu, quiz, récits, défi |
 | `style.css` | Couleurs et mise en page |
-| `audio/` | Narrations : remplacez un MP3 en gardant son nom pour utiliser votre voix |
+| `audio/` | Narrations des récits : remplacez un MP3 en gardant son nom pour utiliser votre voix |
 
 ## Sources
 
