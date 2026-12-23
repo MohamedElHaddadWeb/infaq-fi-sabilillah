@@ -26,7 +26,7 @@ const sfx = {
   no: () => tone([[220, 0, .25], [185, .12, .3]]),
   win: () => tone([[523, 0, .3], [659, .13, .3], [784, .26, .3], [1047, .39, .8]])
 };
-function showFx() { $('#sound').textContent = 'المؤثرات: ' + (fx ? 'نعم' : 'لا'); $('#sound').setAttribute('aria-pressed', fx); }
+function showFx() { $('#sound').textContent = fx ? '🔊 الأصوات مفعّلة' : '🔇 الأصوات متوقفة'; }
 $('#sound').onclick = () => { fx = !fx; store.set('fx', fx); showFx(); sfx.ok(); };
 showFx();
 
@@ -257,6 +257,11 @@ dayBtns.forEach((b, i) => b.onclick = () => {
 });
 $('#cReset').onclick = () => { if (!done.size || confirm('هل تريد مسح تقدمك في التحدي؟')) { done.clear(); days(); } };
 days();
+
+/* ---------- Questions de l'introduction : signale la réponse à l'arrivée ---------- */
+$$('.go').forEach(a => a.addEventListener('click', () => {
+  const q = $(a.hash + ' .ask'); q.classList.remove('hit'); void q.offsetWidth; q.classList.add('hit'); sfx.ok();
+}));
 
 /* ---------- Navigation ---------- */
 const parts = [$('#top'), ...$$('main > section')], links = $$('.bar a');
